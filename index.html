@@ -1540,7 +1540,7 @@ return {QRCode:M['index'],Level:M['QRErrorCorrectLevel']};})();
   const mapHref = C.haritaLinki || (C.ofisAdresi ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(C.ofisAdresi) : "");
 
   let toastT;
-  const toast = (m) => { const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); };
+  const toast = (m, ms) => { const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms || 2600); };
   const sheet = (h, p) => { $("sheet-h").textContent = h; $("sheet-p").textContent = p; $("sheet").hidden = false; $("sheet-x").focus(); };
   $("sheet-x").addEventListener("click", () => { $("sheet").hidden = true; });
   $("sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") $("sheet").hidden = true; });
@@ -1618,7 +1618,12 @@ return {QRCode:M['index'],Level:M['QRErrorCorrectLevel']};})();
       sheet("Önizleme modu", "Rehbere kaydetme, kart kendi adresinde yayındayken çalışır. Müşterileriniz NFC veya QR ile kartı açınca bu butona dokunup sizi tek seferde rehberine ekler.");
       return;
     }
-    if (C.vcfDosyasi) { location.href = C.vcfDosyasi; return; }
+    if (C.vcfDosyasi) {
+      location.href = C.vcfDosyasi;
+      /* Android tarayıcıları kişiyi doğrudan rehbere yazdırmaz; önce dosyayı indirir. Ziyaretçiye kalan tek adımı söyle. */
+      if (/Android/i.test(navigator.userAgent)) setTimeout(() => toast("Kişi kartı indi. Alttaki “Aç”a dokunup “Kaydet”e basın.", 7000), 400);
+      return;
+    }
     avatarB64().then((p) => saveBlob(full.replace(/\s+/g, "-") + ".vcf", new Blob([buildVcf(p)], { type: "text/vcard;charset=utf-8" })));
   };
   $("save").addEventListener("click", saveContact);
